@@ -101,4 +101,4 @@ java -cp SwiftBot-API-6.0.0.jar:. SimonSwift
 ---
 
 **Watch the Lights. Beat the Sequence.**  
-Created by **EmadMS** & Team
+Created by **EmadMS, Sayed, Faris, Junaid & Neel**
