@@ -1,58 +1,44 @@
 import java.util.Scanner;
 
-/** Console input/output for the game. */
+// Sayed - ConsoleUI
+// Messages and keyboard input
+
 public class ConsoleUI {
-    private final Scanner scanner;
+    Scanner scanner = new Scanner(System.in);
 
-    public ConsoleUI(Scanner scanner) {
-        if (scanner == null) {
-            throw new IllegalArgumentException("Scanner cannot be null.");
-        }
-        this.scanner = scanner;
+    public void showWelcome() {
+        System.out.println("===== SIMON SWIFT =====");
+        System.out.println("Watch the lights, then repeat them with the buttons.");
+        System.out.println("A = RED, B = GREEN, X = BLUE, Y = YELLOW");
     }
 
-    public void displayWelcome() {
-        System.out.println("================================");
-        System.out.println("          SIMON SWIFT");
-        System.out.println("================================");
-        System.out.println("Repeat the colour sequence using A, B, X and Y.");
-        System.out.println("Desktop mode: keyboard input simulates SwiftBot buttons.");
-    }
-
-    public void displayRoundInfo(int round, int score) {
+    public void showRoundInfo(int round, int score) {
         System.out.println();
-        System.out.println("--------------------------------");
-        System.out.println("Round: " + round + " | Score: " + score);
-        System.out.println("--------------------------------");
-    }
-
-    public void displayRepeatInstruction() {
-        System.out.println("Now repeat the sequence using the buttons.");
+        System.out.println("Round: " + round + "   Score: " + score);
     }
 
     public boolean askToContinue() {
+        return askYesNo("Do you want to continue? (y/n): ");
+    }
+
+    // Keeps asking until the user types y or n
+    public boolean askYesNo(String question) {
         while (true) {
-            System.out.print("You completed round 5/10/15/... Continue? (Y/N): ");
-            String answer = scanner.nextLine().trim().toUpperCase();
-            if ("Y".equals(answer)) return true;
-            if ("N".equals(answer)) return false;
-            System.out.println("Please enter Y or N.");
+            System.out.print(question);
+            String answer = scanner.nextLine().trim().toLowerCase();
+
+            if (answer.equals("y")) {
+                return true;
+            } else if (answer.equals("n")) {
+                return false;
+            } else {
+                System.out.println("Invalid input, please type y or n.");
+            }
         }
     }
 
-    public void displayGameOver() {
-        System.out.println("Game Over!");
-    }
-
-    public void displayQuitMessage() {
-        System.out.println("See you again champ!");
-    }
-
-    public void displayFinalResult(int score, int lastRound) {
-        System.out.println();
-        System.out.println("========== FINAL RESULT ==========");
-        System.out.println("Last score: " + score);
-        System.out.println("Game round: " + lastRound);
-        System.out.println("================================");
+    public void showFinalResult(int score, int round) {
+        System.out.println("Final score: " + score);
+        System.out.println("Last round: " + round);
     }
 }
