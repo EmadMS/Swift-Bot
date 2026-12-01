@@ -1,63 +1,39 @@
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
-/** Stores the growing Simon sequence and checks button input. */
+// Faris - SequenceManager
+// Makes the random sequence and checks the player's presses
+
 public class SequenceManager {
-    private final List<GameColour> sequence = new ArrayList<GameColour>();
-    private final Map<GameColour, GameButton> colourToButton;
-    private final Random random = new Random();
+    String[] colours = {"RED", "GREEN", "BLUE", "YELLOW"};
+    ArrayList<String> sequence = new ArrayList<String>();
+    Random random = new Random();
 
-    public SequenceManager(Map<GameColour, GameButton> mapping) {
-        if (mapping == null || mapping.size() != GameColour.values().length) {
-            throw new IllegalArgumentException("A complete four-colour mapping is required.");
-        }
-
-        colourToButton = new EnumMap<GameColour, GameButton>(GameColour.class);
-        colourToButton.putAll(mapping);
-
-        for (GameColour colour : GameColour.values()) {
-            if (colourToButton.get(colour) == null) {
-                throw new IllegalArgumentException("Missing button mapping for " + colour);
-            }
-        }
-
-        if (colourToButton.size() != GameButton.values().length
-                || !new java.util.HashSet<GameButton>(colourToButton.values())
-                        .containsAll(java.util.Arrays.asList(GameButton.values()))) {
-            throw new IllegalArgumentException("Each button must be paired with exactly one colour.");
-        }
+    // Picks a random colour
+    public String generateRandomColour() {
+        int number = random.nextInt(4); // 0, 1, 2 or 3
+        return colours[number];
     }
 
-    /** Add exactly one new random colour to the existing sequence. */
+    // Adds one new colour to the end of the sequence
     public void addRandomColour() {
-        GameColour[] colours = GameColour.values();
-        sequence.add(colours[random.nextInt(colours.length)]);
+        sequence.add(generateRandomColour());
     }
 
-    public List<GameColour> getSequence() {
-        return Collections.unmodifiableList(new ArrayList<GameColour>(sequence));
+    public String getColour(int position) {
+        return sequence.get(position);
     }
 
-    public int getSequenceLength() {
+    public int getLength() {
         return sequence.size();
     }
 
-    public boolean isCorrectAt(int index, GameButton pressedButton) {
-        if (index < 0 || index >= sequence.size()) {
-            throw new IndexOutOfBoundsException("Sequence index is out of range.");
-        }
-        if (pressedButton == null) {
+    // Returns true if the press is correct, false if it is wrong
+    public boolean checkInput(int position, String pressed) {
+        if (sequence.get(position).equals(pressed)) {
+            return true;
+        } else {
             return false;
         }
-        GameButton expected = colourToButton.get(sequence.get(index));
-        return expected == pressedButton;
-    }
-
-    public void reset() {
-        sequence.clear();
     }
 }

@@ -1,36 +1,70 @@
-/** Handles the required celebration when the score is at least five. */
+import java.util.ArrayList;
+import java.util.Random;
+
+// Emad - CelebrationController
+// V-shaped dive when the score is 5 or more
+
 public class CelebrationController {
-    private final SwiftBotHardware hardware;
+    SwiftBotHardware hardware;
+    Random random = new Random();
+
+    // CALIBRATION: change these after testing on your SwiftBot
+    // Time (ms) to travel 30 cm at speed 100
+    int timeFor30cmAt100 = 750;
+    // Time (ms) to turn at the bottom of the V
+    int turnTime = 900;
 
     public CelebrationController(SwiftBotHardware hardware) {
         this.hardware = hardware;
     }
 
+    // Speed formula from the brief
     public int calculateSpeed(int score) {
-        if (score < 5) return 40;
-        if (score >= 10) return 100;
-        return score * 10;
+        if (score < 5) {
+            return 40;
+        } else if (score >= 10) {
+            return 100;
+        } else {
+            return score * 10;
+        }
     }
 
-    public void performCelebration(int score) {
-        if (score < 5) {
-            return;
-        }
+    // Blinks the 4 colours in a random order
+    public void blinkRandomColours() {
+        ArrayList<String> colours = new ArrayList<String>();
+        colours.add("RED");
+        colours.add("GREEN");
+        colours.add("BLUE");
+        colours.add("YELLOW");
 
+        // Take colours out at random until none are left
+        while (colours.size() > 0) {
+            int index = random.nextInt(colours.size());
+            String colour = colours.remove(index);
+
+            hardware.allLEDsOn(colour);
+            hardware.wait(400);
+            hardware.ledsOff();
+            hardware.wait(200);
+        }
+    }
+
+    public void celebrate(int score) {
         int speed = calculateSpeed(score);
 
-        System.out.println("Celebration dive! Score: " + score
-                + ", calculated speed: " + speed);
+        // Slower speed = more time needed to cover 30 cm
+        int armTime = timeFor30cmAt100 * 100 / speed;
 
-        // Required random colour blinks before movement.
-        hardware.blinkGameColoursRandomly();
+        System.out.println("Celebration dive at speed " + speed + "!");
 
-        // Each arm is 30 cm. The turn angle and actual calibration
-        // must be verified on the physical SwiftBot.
-        hardware.moveVArm(30, speed, -60);
-        hardware.moveVArm(30, speed, 120);
-
-        // Required random colour blinks after movement.
-        hardware.blinkGameColoursRandomly();
+        blinkRandomColours();                     // before moving
+        try {
+            hardware.move(speed, speed, armTime); // first arm of the V
+            hardware.move(50, -50, turnTime);     // turn
+            hardware.move(speed, speed, armTime); // second arm of the V
+        } finally {
+            hardware.stopWheels();                // always stop, even if there is an error
+        }
+        blinkRandomColours();                     // after moving
     }
 }

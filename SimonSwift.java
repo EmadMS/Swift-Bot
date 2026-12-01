@@ -1,27 +1,34 @@
-import java.util.Scanner;
-
-/** Application entry point for desktop simulation. */
+/*
+ * Simon Swift - Formative Task 2
+ *
+ * This is the file with main - it starts the game.
+ *
+ * Compile all six files on the SwiftBot with:
+ *   javac -cp SwiftBot-API-6.0.0.jar *.java
+ * Then run with:
+ *   java -cp SwiftBot-API-6.0.0.jar:. SimonSwift
+ *
+ * Colours, LEDs and buttons:
+ *   RED    - FRONT_LEFT  - button A
+ *   GREEN  - FRONT_RIGHT - button B
+ *   BLUE   - BACK_LEFT   - button X
+ *   YELLOW - BACK_RIGHT  - button Y
+ */
 public class SimonSwift {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        SwiftBotHardware hardware = new SwiftBotHardware();
+        SequenceManager sequenceManager = new SequenceManager();
+        ConsoleUI ui = new ConsoleUI();
+        CelebrationController celebration = new CelebrationController(hardware);
 
-        ConsoleUI ui = new ConsoleUI(scanner);
-        SwiftBotHardware hardware =
-                new ConsoleSwiftBotSimulator(scanner);
+        // Optional hardware test before playing
+        if (ui.askYesNo("Test the buttons and LEDs first? (y/n): ")) {
+            hardware.testHardware();
+        }
 
-        SequenceManager sequenceManager =
-                new SequenceManager(ColourButtonMap.createDefault());
-
-        CelebrationController celebration =
-                new CelebrationController(hardware);
-
-        GameController game =
-                new GameController(sequenceManager, hardware, ui, celebration);
-
-        ui.displayWelcome();
+        GameController game = new GameController(sequenceManager, hardware, ui, celebration);
         game.startGame();
 
-        // Scanner is shared by the UI and simulator; close once, here.
-        scanner.close();
+        System.exit(0);
     }
 }

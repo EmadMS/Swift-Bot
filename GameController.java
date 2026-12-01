@@ -1,17 +1,17 @@
-/** Coordinates sequence display, user input, score and game termination. */
+// Junaid - GameController
+// Runs the game: rounds, score, and when the game ends
+
 public class GameController {
-    private final SequenceManager sequenceManager;
-    private final SwiftBotHardware hardware;
-    private final ConsoleUI ui;
-    private final CelebrationController celebration;
+    SequenceManager sequenceManager;
+    SwiftBotHardware hardware;
+    ConsoleUI ui;
+    CelebrationController celebration;
 
-    private int score = 0;
-    private int lastRound = 0;
+    int score = 0;
+    int round = 0;
 
-    public GameController(SequenceManager sequenceManager,
-                         SwiftBotHardware hardware,
-                         ConsoleUI ui,
-                         CelebrationController celebration) {
+    public GameController(SequenceManager sequenceManager, SwiftBotHardware hardware,
+                          ConsoleUI ui, CelebrationController celebration) {
         this.sequenceManager = sequenceManager;
         this.hardware = hardware;
         this.ui = ui;
@@ -19,61 +19,58 @@ public class GameController {
     }
 
     public void startGame() {
+        ui.showWelcome();
+
         boolean gameOver = false;
         boolean playerQuit = false;
 
-        try {
-            while (!gameOver && !playerQuit) {
-                sequenceManager.addRandomColour();
-                int round = sequenceManager.getSequenceLength();
-                lastRound = round;
+        while (gameOver == false && playerQuit == false) {
+            // Add one new colour each round
+            sequenceManager.addRandomColour();
+            round = sequenceManager.getLength();
 
-                // Required: display round and score at the start of every round.
-                ui.displayRoundInfo(round, score);
+            ui.showRoundInfo(round, score);
 
-                // Show the complete growing sequence.
-                for (GameColour colour : sequenceManager.getSequence()) {
-                    hardware.displayColour(colour);
-                }
+            // Show the sequence on the LEDs
+            for (int i = 0; i < sequenceManager.getLength(); i++) {
+                hardware.displayColour(sequenceManager.getColour(i));
+            }
 
-                ui.displayRepeatInstruction();
-
-                // Read and validate each button in order.
-                for (int i = 0; i < sequenceManager.getSequenceLength(); i++) {
-                    GameButton pressed = hardware.readButton();
-
-                    if (!sequenceManager.isCorrectAt(i, pressed)) {
-                        gameOver = true;
-                        break;
-                    }
-                }
-
-                if (gameOver) {
+            // Player repeats the sequence
+            System.out.println("Your turn!");
+            for (int i = 0; i < sequenceManager.getLength(); i++) {
+                String pressed = hardware.readButton();
+                if (sequenceManager.checkInput(i, pressed) == false) {
+                    gameOver = true;
                     break;
                 }
+            }
 
-                // Score increases only after the entire sequence is correct.
-                score++;
+            if (gameOver == false) {
+                score = score + 1;
+                System.out.println("Correct!");
 
-                // Ask only after successful completion of every fifth round.
-                if (round % 5 == 0 && !ui.askToContinue()) {
-                    playerQuit = true;
+                // Every 5th round, ask to continue
+                if (round % 5 == 0) {
+                    if (ui.askToContinue() == false) {
+                        playerQuit = true;
+                    }
                 }
             }
-
-            if (gameOver) {
-                ui.displayGameOver();
-            } else if (playerQuit) {
-                ui.displayQuitMessage();
-            }
-
-            ui.displayFinalResult(score, lastRound);
-
-            if (score >= 5) {
-                celebration.performCelebration(score);
-            }
-        } finally {
-            hardware.stop();
         }
+
+        if (gameOver == true) {
+            System.out.println("Game Over!");
+        } else {
+            System.out.println("See you again champ!");
+        }
+
+        ui.showFinalResult(score, round);
+
+        if (score >= 5) {
+            celebration.celebrate(score);
+        }
+
+        hardware.stop();
     }
 }
